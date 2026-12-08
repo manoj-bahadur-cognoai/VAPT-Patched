@@ -269,7 +269,6 @@ var file_type_ext = {
     "video file(ex. .mp4)": ".mp4",
 
 }
-var isFeedBackDone = get_cookie("isFeedBackDone") ? get_cookie("isFeedBackDone") : "0";
 var is_bot_minimized = false;
 var is_automatic_carousel_enabled = false;
 var carousel_timer, carousel_time = 5;
@@ -484,6 +483,15 @@ var is_pdf_search_allowed = false;
 
 // used by chatbot_socket.js across files
 var IS_STREAM_MESSAGE_APPENDED = false;
+
+// These five UI flags are never read server-side - route to sessionStorage instead of cookies.
+var EASYCHAT_MANAGED_STORAGE_NAMES = ["isFeedBackDone", "is_auto_popup_required", "is_bot_minimized", "livechat_cookie_session_id", "auto_pop_up_denied"];
+
+function easychat_is_managed_storage_name(cookiename) {
+    return EASYCHAT_MANAGED_STORAGE_NAMES.indexOf(cookiename) !== -1;
+}
+
+var isFeedBackDone = get_cookie("isFeedBackDone") ? get_cookie("isFeedBackDone") : "0";
 
 function set_url_parameter(parameter, parameter_value) {
     var final_query_param = "?";
@@ -2155,10 +2163,29 @@ function get_url_vars() {
 
 
 function set_cookie(cookiename, cookievalue) {
+    if (easychat_is_managed_storage_name(cookiename)) {
+        try {
+            if (cookievalue === "" || cookievalue === null || typeof cookievalue === "undefined") {
+                sessionStorage.removeItem("easychat:" + cookiename);
+            } else {
+                sessionStorage.setItem("easychat:" + cookiename, cookievalue);
+            }
+        } catch (err) {}
+        return;
+    }
     document.cookie = cookiename + "=" + cookievalue + ';SameSite=None; Secure;';
 }
 
 function get_cookie(cookiename) {
+    if (easychat_is_managed_storage_name(cookiename)) {
+        try {
+            var storedValue = sessionStorage.getItem("easychat:" + cookiename);
+            return storedValue === null ? "" : storedValue;
+        } catch (err) {
+            return "";
+        }
+    }
+
     var cookie_name = cookiename + "=";
     var decodedCookie = decodeURIComponent(document.cookie);
     var cookie_array = decodedCookie.split(';');

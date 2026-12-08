@@ -1,0 +1,27 @@
+---
+description: Obfuscate EasyChatApp static JS into static_obfuscated/
+globs: EasyChatApp/static/**/*.js
+alwaysApply: true
+---
+
+# EasyChatApp static JS obfuscation
+
+Whenever you change any JS under `EasyChatApp/static/`:
+
+1. Keep the clear source in `EasyChatApp/static/` unchanged as the editable source of truth.
+2. Obfuscate the changed file(s) with **javascript-obfuscator** using **obfuscator.io legacy-playground Default** options (`--options-preset default`).
+3. Write the obfuscated output into the matching path under `static_obfuscated/`, mirroring the static tree.
+
+Example:
+
+- Source edit: `EasyChatApp/static/EasyChatApp/js/theme3.js`
+- Obfuscated copy: `static_obfuscated/EasyChatApp/js/theme3.js`
+
+## Hard requirements (do not violate)
+
+- Updating `static_obfuscated/` is part of the same change, not an optional follow-up.
+- Do **not** finish a merge, conflict resolution, commit, or “done” reply until the matching obfuscated file(s) are regenerated.
+- If `node` / `javascript-obfuscator` are not on PATH, **find them** (including the personal agent-store toolkit under `AgentStores/.../javascript-obfuscator/obfuscate`) or **stop and ask** — never skip and only mention it.
+- Do not tell the user “Node wasn’t available so obfuscation was skipped.” Resolve tooling first.
+
+For `cronjob_scripts/custom_js_theme3.js`, see the separate rule `custom-js-theme3-obfuscation.mdc`.

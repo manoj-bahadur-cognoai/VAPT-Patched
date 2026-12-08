@@ -74,7 +74,25 @@ function is_trusted_chatbot_postmessage_origin(origin) {
     return !!server_origin && origin === server_origin;
 }
 
+// These five UI flags are never read server-side - route to sessionStorage instead of cookies.
+var EASYCHAT_MANAGED_STORAGE_NAMES = ["isFeedBackDone", "is_auto_popup_required", "is_bot_minimized", "livechat_cookie_session_id", "auto_pop_up_denied"];
+
+function easychat_is_managed_storage_name(cookiename) {
+    return EASYCHAT_MANAGED_STORAGE_NAMES.indexOf(cookiename) !== -1;
+}
+
 function easychat_set_cookie(cookiename, cookievalue, expiration, path) {
+
+    if (easychat_is_managed_storage_name(cookiename)) {
+        try {
+            if (cookievalue === "" || cookievalue === null || typeof cookievalue === "undefined") {
+                sessionStorage.removeItem("easychat:" + cookiename);
+            } else {
+                sessionStorage.setItem("easychat:" + cookiename, cookievalue);
+            }
+        } catch (err) {}
+        return;
+    }
 
     var secure = "";
     if(window.location.protocol == "https:") {
@@ -90,7 +108,6 @@ function easychat_set_cookie(cookiename, cookievalue, expiration, path) {
         document.cookie = cookiename + "=" + cookievalue+"; path="+path+"; expires="+expiration + secure;
     }
 }
-
 
 function custom_encrypt(msgString, key) {
     // msgString is expected to be Utf8 encoded
@@ -345,6 +362,15 @@ function getCookies() {
 }
 
 function get_cookie(cookiename) {
+    if (easychat_is_managed_storage_name(cookiename)) {
+        try {
+            var storedValue = sessionStorage.getItem("easychat:" + cookiename);
+            return storedValue === null ? "" : storedValue;
+        } catch (err) {
+            return "";
+        }
+    }
+
     var cookie_name = cookiename + "=";
     var decodedCookie = decodeURIComponent(document.cookie);
     var cookie_array = decodedCookie.split(';');
@@ -1949,7 +1975,7 @@ function hide_auto_pop_up_notification_text(){
 }
 
 function set_auto_popup_not_required_cookie() {
-    document.cookie = "is_auto_popup_required" + "=false;path = / ; SameSite=None; Secure ";
+    easychat_set_cookie("is_auto_popup_required", "false", "", "/");
 }
 
 function open_greeting_intents(thiselem, intent_pk){

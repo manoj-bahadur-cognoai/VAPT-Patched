@@ -1,0 +1,17 @@
+.cursor/rules/custom-js-theme3-obfuscation.mdc
+.cursor/rules/easychat-static-js-obfuscation.mdc
+Docker-Compose/nginx_new.conf
+EasyChatApp/middleware.py
+EasyChatApp/static/EasyChatApp/js/theme1_embed.js
+EasyChatApp/static/EasyChatApp/js/theme2_embed.js
+EasyChatApp/static/EasyChatApp/js/theme3.js
+EasyChatApp/static/EasyChatApp/js/theme3_embed.js
+EasyChatApp/static/EasyChatApp/js/theme4_embed.js
+nginx.conf
+nginx_conf/nginx.conf
+nginx_conf/nginx_ujjivan_uat.conf
+static_obfuscated/EasyChatApp/js/theme1_embed.js
+static_obfuscated/EasyChatApp/js/theme2_embed.js
+static_obfuscated/EasyChatApp/js/theme3.js
+static_obfuscated/EasyChatApp/js/theme3_embed.js
+static_obfuscated/EasyChatApp/js/theme4_embed.js
